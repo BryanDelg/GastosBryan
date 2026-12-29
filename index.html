@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Finanças & BTC" />
+  <title>Meu Controle Financeiro & BTC</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --green: #16a34a;
+      --red: #dc2626;
+      --orange: #f59e0b;
+      --border: #e5e7eb;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      padding-top: max(14px, env(safe-area-inset-top));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .month-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .month-picker input[type="month"] {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .stat-box.full { grid-column: span 2; }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-orange { color: var(--orange); }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+
+    label:first-of-type { margin-top: 0; }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:active { background: var(--primary-dark); }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--red);
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+
+    .btn-toggle {
+      background: #e5e7eb;
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+
+    .btn-toggle.paid {
+      background: #dcfce7;
+      color: var(--green);
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-size: 15px; font-weight: 600; word-break: break-word; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .item-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .item-amount { font-size: 15px; font-weight: 700; }
+    .item-actions { display: flex; gap: 6px; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 18px 8px;
+    }
+
+    .backup-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+
+    nav.bottom-nav button {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    nav.bottom-nav button span.icon { font-size: 18px; }
+    nav.bottom-nav button.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Finanças & BTC</h1>
+    <div class="month-picker">
+      <input type="month" id="monthFilter" />
+    </div>
+  </header>
+
+  <main>
+    <!-- ABA RESUMO -->
+    <section id="tab-resumo" class="tab-panel active">
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="stat-label">Gastos Fixos (Mês)</div>
+          <div class="stat-value" id="sumFixedTotal">R$ 0,00</div>
+          <div class="stat-sub" id="sumFixedBreakdown">Pago: R$ 0,00 • Pend.: R$ 0,00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Fatura Cartão (Mês)</div>
+          <div class="stat-value" id="sumCardTotal">R$ 0,00</div>
+          <div class="stat-sub" id="sumCardCount">0 lançamentos</div>
+        </div>
+        <div class="stat-box full">
+          <div class="stat-label">Total Mensal (Fixos + Cartão)</div>
+          <div class="stat-value text-red" id="sumMonthGrand">R$ 0,00</div>
+        </div>
+        <div class="stat-box full">
+          <div class="stat-label">Bitcoin Acumulado</div>
+          <div class="stat-value text-orange" id="sumBtcAmount">0,00000000 BTC</div>
+          <div class="stat-sub" id="sumBtcDetails">Investido: R$ 0,00 • Preço médio: R$ 0,00</div>
+          <div class="stat-sub" id="sumBtcPnl"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Backup Local (Segurança dos Dados)</h2>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">
+          Seus dados ficam salvos apenas neste iPhone. Exporte um backup JSON periodicamente.
+        </p>
+        <div class="backup-row">
+          <button class="btn-secondary" onclick="exportBackup()">Exportar Backup</button>
+          <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Importar Backup</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA FIXOS -->
+    <section id="tab-fixos" class="tab-panel">
+      <div class="card">
+        <h2>Adicionar Gasto Fixo</h2>
+        <form onsubmit="addFixed(event)">
+          <label for="fixedName">Nome</label>
+          <input type="text" id="fixedName" placeholder="Ex.: Aluguel, Internet" required />
+          <div class="row-2">
+            <div>
+              <label for="fixedAmount">Valor (R$)</label>
+              <input type="number" id="fixedAmount" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+            <div>
+              <label for="fixedDueDay">Dia Vencimento</label>
+              <input type="number" id="fixedDueDay" min="1" max="31" placeholder="10" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Salvar Gasto Fixo</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Gastos Fixos do Mês</h2>
+        <div id="fixedList"></div>
+      </div>
+    </section>
+
+    <!-- ABA CARTÃO -->
+    <section id="tab-cartao" class="tab-panel">
+      <div class="card">
+        <h2>Adicionar Despesa no Cartão</h2>
+        <form onsubmit="addCard(event)">
+          <label for="cardDesc">Descrição</label>
+          <input type="text" id="cardDesc" placeholder="Ex.: Supermercado, Farmácia" required />
+          <div class="row-2">
+            <div>
+              <label for="cardName">Cartão</label>
+              <input type="text" id="cardName" placeholder="Ex.: Nubank" required />
+            </div>
+            <div>
+              <label for="cardDate">Data da Compra</label>
+              <input type="date" id="cardDate" required />
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label for="cardAmount">Valor Total (R$)</label>
+              <input type="number" id="cardAmount" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+            <div>
+              <label for="cardInstallments">Parcelas</label>
+              <input type="number" id="cardInstallments" min="1" max="36" value="1" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Lançar no Cartão</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Fatura do Mês Selecionado</h2>
+        <div id="cardList"></div>
+      </div>
+    </section>
+
+    <!-- ABA BITCOIN -->
+    <section id="tab-btc" class="tab-panel">
+      <div class="card">
+        <h2>Cotação Atual Manual (Opcional)</h2>
+        <label for="btcCurrentPrice">Preço atual do 1 BTC (R$)</label>
+        <input type="number" id="btcCurrentPrice" step="0.01" min="0" placeholder="Ex.: 520000" oninput="updateBtcCurrentPrice(this.value)" />
+      </div>
+
+      <div class="card">
+        <h2>Registrar Aporte em Bitcoin</h2>
+        <form onsubmit="addBtc(event)">
+          <label for="btcDate">Data</label>
+          <input type="date" id="btcDate" required />
+          <div class="row-2">
+            <div>
+              <label for="btcBrl">Valor Investido (R$)</label>
+              <input type="number" id="btcBrl" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+            <div>
+              <label for="btcUnitPrice">Preço do BTC na compra (R$)</label>
+              <input type="number" id="btcUnitPrice" step="0.01" min="0.01" placeholder="Ex.: 520000" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Salvar Aporte BTC</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Histórico de Aportes</h2>
+        <div id="btcList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="active" onclick="switchTab('resumo', this)">
+      <span class="icon">📊</span>Resumo
+    </button>
+    <button onclick="switchTab('fixos', this)">
+      <span class="icon">📌</span>Fixos
+    </button>
+    <button onclick="switchTab('cartao', this)">
+      <span class="icon">💳</span>Cartão
+    </button>
+    <button onclick="switchTab('btc', this)">
+      <span class="icon">₿</span>Bitcoin
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "meuControleFinanceiroBTC_v1";
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        fixedExpenses: [],
+        cardExpenses: [],
+        btcTransactions: [],
+        btcCurrentPrice: 0
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function formatBRL(value) {
+      return Number(value || 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function formatBTC(value) {
+      return Number(value || 0).toLocaleString("pt-BR", {
+        minimumFractionDigits: 8,
+        maximumFractionDigits: 8
+      }) + " BTC";
+    }
+
+    function genId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function getCurrentMonthStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function addMonths(monthStr, offset) {
+      const [y, m] = monthStr.split("-").map(Number);
+      const d = new Date(y, m - 1 + offset, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function getSelectedMonth() {
+      return document.getElementById("monthFilter").value || getCurrentMonthStr();
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function addFixed(e) {
+      e.preventDefault();
+      const name = document.getElementById("fixedName").value.trim();
+      const amount = parseFloat(document.getElementById("fixedAmount").value);
+      const dueDay = parseInt(document.getElementById("fixedDueDay").value, 10);
+      if (!name || isNaN(amount) || isNaN(dueDay)) return;
+
+      state.fixedExpenses.push({
+        id: genId(),
+        month: getSelectedMonth(),
+        name,
+        amount,
+        dueDay,
+        paid: false
+      });
+
+      e.target.reset();
+      saveState();
+    }
+
+    function toggleFixedPaid(id) {
+      const item = state.fixedExpenses.find(x => x.id === id);
+      if (item) {
+        item.paid = !item.paid;
+        saveState();
+      }
+    }
+
+    function deleteFixed(id) {
+      state.fixedExpenses = state.fixedExpenses.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function addCard(e) {
+      e.preventDefault();
+      const description = document.getElementById("cardDesc").value.trim();
+      const card = document.getElementById("cardName").value.trim();
+      const date = document.getElementById("cardDate").value;
+      const totalAmount = parseFloat(document.getElementById("cardAmount").value);
+      const installments = parseInt(document.getElementById("cardInstallments").value, 10);
+      if (!description || !card || !date || isNaN(totalAmount) || isNaN(installments)) return;
+
+      const baseMonth = getSelectedMonth();
+      const installmentAmount = totalAmount / installments;
+      const groupId = genId();
+
+      for (let i = 0; i < installments; i++) {
+        state.cardExpenses.push({
+          id: genId(),
+          groupId,
+          month: addMonths(baseMonth, i),
+          card,
+          description,
+          totalAmount,
+          installments,
+          installmentNumber: i + 1,
+          installmentAmount,
+          date
+        });
+      }
+
+      e.target.reset();
+      document.getElementById("cardDate").value = new Date().toISOString().split("T")[0];
+      saveState();
+    }
+
+    function deleteCard(id) {
+      state.cardExpenses = state.cardExpenses.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function addBtc(e) {
+      e.preventDefault();
+      const date = document.getElementById("btcDate").value;
+      const brlAmount = parseFloat(document.getElementById("btcBrl").value);
+      const btcPrice = parseFloat(document.getElementById("btcUnitPrice").value);
+      if (!date || isNaN(brlAmount) || isNaN(btcPrice) || btcPrice <= 0) return;
+
+      const btcAmount = brlAmount / btcPrice;
+      state.btcTransactions.push({
+        id: genId(),
+        date,
+        brlAmount,
+        btcPrice,
+        btcAmount
+      });
+
+      e.target.reset();
+      document.getElementById("btcDate").value = new Date().toISOString().split("T")[0];
+      saveState();
+    }
+
+    function deleteBtc(id) {
+      state.btcTransactions = state.btcTransactions.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function updateBtcCurrentPrice(val) {
+      state.btcCurrentPrice = parseFloat(val) || 0;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderSummary();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-financas-btc-${getCurrentMonthStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.fixedExpenses) && Array.isArray(parsed.cardExpenses) && Array.isArray(parsed.btcTransactions)) {
+            state = parsed;
+            saveState();
+            alert("Backup importado com sucesso!");
+          } else {
+            alert("Arquivo JSON inválido.");
+          }
+        } catch (err) {
+          alert("Erro ao ler o arquivo.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderSummary() {
+      const month = getSelectedMonth();
+      const fixedMonth = state.fixedExpenses.filter(x => x.month === month);
+      const cardMonth = state.cardExpenses.filter(x => x.month === month);
+
+      const fixedPaid = fixedMonth.filter(x => x.paid).reduce((s, x) => s + x.amount, 0);
+      const fixedPending = fixedMonth.filter(x => !x.paid).reduce((s, x) => s + x.amount, 0);
+      const fixedTotal = fixedPaid + fixedPending;
+      const cardTotal = cardMonth.reduce((s, x) => s + x.installmentAmount, 0);
+
+      document.getElementById("sumFixedTotal").textContent = formatBRL(fixedTotal);
+      document.getElementById("sumFixedBreakdown").textContent = `Pago: ${formatBRL(fixedPaid)} • Pend.: ${formatBRL(fixedPending)}`;
+      document.getElementById("sumCardTotal").textContent = formatBRL(cardTotal);
+      document.getElementById("sumCardCount").textContent = `${cardMonth.length} lançamento(s)`;
+      document.getElementById("sumMonthGrand").textContent = formatBRL(fixedTotal + cardTotal);
+
+      const totalBtc = state.btcTransactions.reduce((s, x) => s + x.btcAmount, 0);
+      const totalInvested = state.btcTransactions.reduce((s, x) => s + x.brlAmount, 0);
+      const avgPrice = totalBtc > 0 ? totalInvested / totalBtc : 0;
+
+      document.getElementById("sumBtcAmount").textContent = formatBTC(totalBtc);
+      document.getElementById("sumBtcDetails").textContent = `Investido: ${formatBRL(totalInvested)} • Preço médio: ${formatBRL(avgPrice)}`;
+
+      const pnlEl = document.getElementById("sumBtcPnl");
+      if (state.btcCurrentPrice > 0 && totalBtc > 0) {
+        const currentValue = totalBtc * state.btcCurrentPrice;
+        const diff = currentValue - totalInvested;
+        const pct = (diff / totalInvested) * 100;
+        const cls = diff >= 0 ? "text-green" : "text-red";
+        pnlEl.innerHTML = `Valor atual: <strong>${formatBRL(currentValue)}</strong> • <span class="${cls}">${diff >= 0 ? "+" : ""}${formatBRL(diff)} (${pct.toFixed(1)}%)</span>`;
+      } else {
+        pnlEl.textContent = "Informe a cotação atual na aba Bitcoin para ver o resultado.";
+      }
+    }
+
+    function renderFixed() {
+      const month = getSelectedMonth();
+      const list = state.fixedExpenses
+        .filter(x => x.month === month)
+        .sort((a, b) => a.dueDay - b.dueDay);
+
+      const container = document.getElementById("fixedList");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">Nenhum gasto fixo neste mês.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div class="list-item">
+          <div class="item-info">
+            <div class="item-title">${item.name}</div>
+            <div class="item-sub">Vence dia ${item.dueDay}</div>
+          </div>
+          <div class="item-right">
+            <div class="item-amount">${formatBRL(item.amount)}</div>
+            <div class="item-actions">
+              <button class="btn-toggle ${item.paid ? "paid" : ""}" onclick="toggleFixedPaid('${item.id}')">
+                ${item.paid ? "Pago" : "Pendente"}
+              </button>
+              <button class="btn-danger" onclick="deleteFixed('${item.id}')">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderCard() {
+      const month = getSelectedMonth();
+      const list = state.cardExpenses
+        .filter(x => x.month === month)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const container = document.getElementById("cardList");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">Nenhum lançamento de cartão neste mês.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div class="list-item">
+          <div class="item-info">
+            <div class="item-title">${item.description}</div>
+            <div class="item-sub">${item.card} • Parcela ${item.installmentNumber}/${item.installments} • ${item.date}</div>
+          </div>
+          <div class="item-right">
+            <div class="item-amount">${formatBRL(item.installmentAmount)}</div>
+            <button class="btn-danger" onclick="deleteCard('${item.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderBtc() {
+      const list = [...state.btcTransactions].sort((a, b) => b.date.localeCompare(a.date));
+      const container = document.getElementById("btcList");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">Nenhum aporte em Bitcoin registrado.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div class="list-item">
+          <div class="item-info">
+            <div class="item-title">${formatBTC(item.btcAmount)}</div>
+            <div class="item-sub">${item.date} • Preço unit.: ${formatBRL(item.btcPrice)}</div>
+          </div>
+          <div class="item-right">
+            <div class="item-amount">${formatBRL(item.brlAmount)}</div>
+            <button class="btn-danger" onclick="deleteBtc('${item.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderFixed();
+      renderCard();
+      renderBtc();
+    }
+
+    // Inicialização
+    document.getElementById("monthFilter").value = getCurrentMonthStr();
+    document.getElementById("monthFilter").addEventListener("change", renderAll);
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("cardDate").value = today;
+    document.getElementById("btcDate").value = today;
+    if (state.btcCurrentPrice > 0) {
+      document.getElementById("btcCurrentPrice").value = state.btcCurrentPrice;
+    }
+    renderAll();
+  </script>
+</body>
+</html>
